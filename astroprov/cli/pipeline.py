@@ -165,9 +165,13 @@ def run_pipeline(
     exptime = 0.0
     lights_dir = object_dir / "lights"
     if lights_dir.is_dir():
-        first_lights = sorted(lights_dir.glob("*.fits"))
-        if first_lights:
-            exptime = _safe_exptime(first_lights[0])
+        light_frames = (
+            f for f in lights_dir.iterdir()
+            if f.is_file() and f.suffix.lower() in (".fit", ".fits")
+        )
+        first_light = min(light_frames, default=None)
+        if first_light is not None:
+            exptime = _safe_exptime(first_light)
     print("")
 
     # --- Step 4: Mapping ---

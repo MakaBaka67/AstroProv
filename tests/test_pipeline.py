@@ -353,18 +353,22 @@ def _setup_common_mocks(monkeypatch, tmp_path, obj, fake_script):
     return siril_calls
 
 
-def _make_object_dir(tmp_path):
+def _make_object_dir(tmp_path, light_name="l.fits"):
     obj = tmp_path / "M42"
     obj.mkdir()
     (obj / "lights").mkdir()
-    make_fits(obj / "lights" / "l.fits", exptime=600.0)
+    make_fits(obj / "lights" / light_name, exptime=600.0)
     script = tmp_path / "s.ssf"
     script.write_text("requires 1.2.0")
     return obj, script
 
 
-def test_run_pipeline_auto_mode_executes_all_steps(monkeypatch, tmp_path):
-    obj, script = _make_object_dir(tmp_path)
+@pytest.mark.parametrize("light_name", ["l.fits", "l.fit", "l.FIT", "l.Fits"])
+def test_run_pipeline_auto_mode_executes_all_steps(monkeypatch, tmp_path, light_name):
+    obj, script = _make_object_dir(tmp_path, light_name)
+    # Ignore directories and read the first frame in filename order.
+    (obj / "lights" / "a.fit").mkdir()
+    make_fits(obj / "lights" / "z.fits", exptime=30.0)
     siril_calls = _setup_common_mocks(monkeypatch, tmp_path, obj, script)
 
     captured = {}
